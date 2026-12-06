@@ -1,16 +1,28 @@
 # mintadulesteam
 
-**minta dong steam**: "can i have it, via steam?" lol
+![overview](docs/demo/overview.gif)
 
-copy your installed steam games from one linux pc to another over your network. no redownload. steam backup is ass and always wants to redownload everything, so this just copies the files the right way.
+## what is this
 
-works with native steam and flatpak steam, any combo.
+**mintadulesteam** copies your installed steam games from one linux pc to another over your local network. no redownload, no usb drive, no waiting on steam servers. pick a pc, pick some games, done.
+
+### the name
+
+its bahasa indonesia. **"minta dong steam"** basically means "can i have it, via steam?" lol. its what you say to your friend when they already have the game and you dont wanna download 80 gb again. "minta dule" is the lazy way to say "minta dulu" = "lemme have it first".
+
+### why
+
+steam backup is ass. restoring from it almost always ends up redownloading everything because of some integrity check stuff. copying the files yourself with rsync works way better, but thats annoying and not something normal gamers wanna do in a terminal. so this app does the rsync part for you, the right way, with a nice interactive ui.
+
+works with native steam and flatpak steam, any combo. linux for now, a windows gui is planned for later.
 
 [bahasa indonesia di bawah ↓](#bahasa-indonesia)
 
 ---
 
 ## install
+
+![install](docs/demo/install.gif)
 
 ### the easy way (just download it)
 
@@ -47,6 +59,8 @@ mintadulesteam
 ---
 
 ## use
+
+![usage](docs/demo/usage.gif)
 
 you need two pcs on the same network. one has the game, one wants it.
 
@@ -94,7 +108,9 @@ then just follow along:
 
 ## bahasa indonesia
 
-**minta dong steam** lol. copy game steam yang udah keinstall dari satu pc linux ke pc lain lewat jaringan. ga perlu download ulang. backup bawaan steam itu jelek, selalu minta download ulang, jadi app ini copy filenya dengan cara yang bener.
+**minta dong steam** = "minta dong, lewat steam?" lol. kalimat yang biasa diomongin ke temen yang udah punya gamenya biar ga usah download 80 gb lagi. "minta dule" itu cara males buat bilang "minta dulu".
+
+copy game steam yang udah keinstall dari satu pc linux ke pc lain lewat jaringan. ga perlu download ulang. backup bawaan steam itu jelek, selalu minta download ulang, jadi app ini copy filenya dengan cara yang bener.
 
 bisa steam native atau flatpak, campur juga bisa.
 

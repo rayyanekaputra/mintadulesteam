@@ -6,10 +6,11 @@
 Steam's built-in backup/restore is unreliable and often triggers a full redownload. Copying the game files together with their `appmanifest` using rsync works reliably. This project wraps that process in a tool that gamers can use without knowing rsync.
 
 ## Status
-In development (v0.1.0). Linux CLI being built.
+v0.1.0: the Linux CLI works end to end (receive, send, resume, verify, make this pc reachable). Code layout and every technical detail: see `TECHNICAL.md`. Not yet hand-tested: the send flow through the real menus, "make this pc reachable" (needs sudo), first-time `ssh-copy-id` with a password, the multi-interface picker.
 
 ## Git
-- Not a repo yet. On GO, first `git init` with a `.gitignore` (`.venv/`, `__pycache__/`, `dist/`, `build/`, PyInstaller output), commit the docs, then commit in small logical steps as work progresses. Commit `uv.lock`.
+- Commit **every step**: small logical commits as work progresses, each ending with the Co-Authored-By line. Commit `uv.lock` and the demo gifs; `dist/`, `build/`, `.venv/` are ignored.
+- No remote yet, so nothing is pushed. Never push unless asked.
 
 ## Working with the maintainer
 - The maintainer is not into low-level programming. Make sensible technical calls yourself (packaging, internals) and explain choices in plain terms; ask only about product and UX decisions.
@@ -22,7 +23,7 @@ In development (v0.1.0). Linux CLI being built.
 
 ## Core decisions
 - **Language:** Python. Core logic (discovery, transfer, manifest handling) is a UI-agnostic package; the CLI (and the future Windows GUI) are thin layers on top.
-- **Suggested libraries:** `rich` (output/progress), `questionary` (menus), `subprocess` for ssh/rsync, a VDF parser (`vdf` package or our own).
+- **Libraries:** `rich` (output/progress), `questionary` (menus), `tomli-w` (config), `subprocess` for ssh/rsync, our own VDF parser (`vdf.py`).
 - **Transport:** rsync over SSH. The remote side needs only `sshd` and `rsync`, with no agent to install.
 - **Discovery:** Also over SSH. Detect Steam roots, parse `libraryfolders.vdf`, and read `appmanifest_*.acf`.
 - **No user tuning of rsync.** Hardcode the defaults and never expose flags in the UI. Hidden dev-only env vars: `MINTADULESTEAM_DEBUG=1` prints every real command; `MINTADULESTEAM_SSH_EXTRA` appends ssh options. Never show these in the UI.
@@ -87,7 +88,7 @@ The app sets up SSH for the user.
 
 ## Transfer rules
 1. Check free disk space first, using `SizeOnDisk` from the manifest.
-2. rsync the game files first. Defaults: `-a --partial --info=progress2`, no `-z`, fast SSH cipher, `ControlMaster` connection reuse.
+2. rsync the game files first. Defaults: `-a -s --partial --info=progress2 --no-inc-recursive --no-human-readable`, no `-z`, fast SSH ciphers, `ControlMaster` connection reuse.
 3. Write the manifest **last**, atomically (temp file + `mv`), with `StateFlags "4"`, so a partial transfer never looks installed.
 4. Steam must be closed on the receiver (or restarted afterwards).
 5. A `buildid` mismatch is fine: Steam patches only the difference.
@@ -99,7 +100,7 @@ Main rule: a game is never half-installed as far as Steam is concerned.
 - **Auto-retry** network drops 3 times (waits of 5s, 15s, 30s), showing "retrying… (n/3)", then give up with a per-game summary (done / stopped at x%, not registered (safe) / not started).
 - **Job file** `~/.local/state/mintadulesteam/job.json` (pc, games, target, progress). On the next launch, automatically show `[resume]`: continue it / start fresh / discard and clean up. Cleanup deletes only folders the job itself created, never anything that existed before.
 - **Updating an installed game**: before copying, move the old manifest aside into the job folder (Steam sees "not installed", which is safe). On success write the new one; on discard, restore the old one (Steam then repairs the mismatched files itself).
-- Per failure: network drop → retry ×3 then resume offer; ctrl+c → stop cleanly, save job, show summary; disk full → stop, no retry; source changed mid-copy → count/size check catches it, ask to retry; Steam started on receiver mid-copy → finish files, hold the manifest until Steam is closed; permission denied → plain error with the path, no retry.
+- Per failure: network drop → retry ×3 then resume offer; ctrl+c → stop cleanly, save job, show summary; disk full → stop, no retry; source changed mid-copy → the sanity check catches it, ask to retry; Steam started on receiver mid-copy → finish files, hold the manifest until Steam is closed; permission denied → plain error with the path, no retry.
 
 ## Verifying a transfer
 - Success = rsync exit code 0 (rsync already checksums every transferred file) **and** a cheap sanity check: a dry-run rsync (size + mtime only, no hashing) confirms every source file is on the target. Extra files on the target (left over from an older version, or saves) are ignored, never deleted. Only then write the manifest.
@@ -130,7 +131,7 @@ Managed with **uv**: `pyproject.toml` + committed `uv.lock`.
 ## Tests
 Every feature ships with tests (pytest).
 - Unit: VDF/ACF parsing (sample manifests as fixtures), manifest rewrite (`StateFlags` → 4, atomic write), rsync `progress2` parsing, network/CIDR helpers, reachability outcome classification, error → plain-language message mapping.
-- Mock `subprocess` so unit tests need no real ssh/rsync/steam.
+- Unit tests need no ssh or real steam: they use fake steam folders in `tmp_path` and local-to-local rsync (see `tests/conftest.py`). Always monkeypatch `steam.is_steam_running`, because the developer's real steam may be running.
 - Integration (`uv run pytest -m integration`): starts a throwaway unprivileged `sshd` on 127.0.0.1 (no root, no docker), runs real pull and push + verify against fake Steam libraries. Never scan or touch the developer's real Steam: give remote roots explicitly, and use `SshTarget.extra_opts` to keep known_hosts in the temp dir.
 
 ## Releases
@@ -140,4 +141,15 @@ Every feature ships with tests (pytest).
 - Build with `./scripts/build-release.sh` → `dist/mintadulesteam-linux-<arch>` + `.sha256`. For real releases use `--container` (python:3.12-slim-bullseye, glibc 2.31, via podman or docker) to avoid `GLIBC_x.xx not found` on older distros; a build on a rolling distro only runs on equally new distros.
 - The same PyInstaller path will produce the Windows `.exe` later. Nuitka is the alternative if startup time or size becomes a problem.
 
-## Open questions
+## Docs
+- `README.md` is for gamers: project description + the meaning of the name, then **install** and **use**, kept simple. English first, then a full bahasa indonesia version.
+- `TECHNICAL.md` explains all of the tech (layout, rsync/ssh flags, copy order, integrity, failure protocol, file locations, ui rules, dev, releases).
+- Both are written in the maintainer's tone: casual, **all lowercase**, and **no apostrophes** (write "thats", "dont", "youre"). Code, paths and commands keep their real case.
+- When behaviour changes, update `TECHNICAL.md` (and `README.md` if users notice) in the same commit.
+
+## Demos (vhs)
+- Three gifs in `docs/demo/`, embedded in the README: `overview.gif` (header), `install.gif` (installation), `usage.gif` (usage). Tapes live in `demo/*.tape`; shared settings in `demo/common.tape`.
+- Rules: theme **"Gruvbox Light"**, `PlaybackSpeed 2.0`, each gif **15s max** after the speed-up (check with `ffprobe`).
+- `demo/env.sh` builds a fake gamer pc (`HOME=/tmp/gamer`) and a fake "desktop-rumah" (a throwaway sshd on 127.0.0.1:22444 with its own `HOME`), with made-up game names. It never touches the real steam or `~/.ssh`. A demo-only `rsync` wrapper adds `--bwlimit` so the progress bar is visible.
+- Rebuild: `./scripts/build-release.sh` first (tapes run the dist binary), then `vhs demo/<name>.tape`.
+- vhs gotchas: `Wait /regex/` matches the **cursor line**, and `Wait+Screen` is unreliable on tall screens, so wait for the prompt line (e.g. `/recheck\?/`, `/gamer@pc/`). Paths in `Output`/`Screenshot` must be quoted or relative.
