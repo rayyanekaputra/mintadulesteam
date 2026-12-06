@@ -136,7 +136,7 @@ Every feature ships with tests (pytest).
 - Primary: a standalone Linux binary built with **PyInstaller** (onefile, Python bundled, user needs nothing installed), like yt-dlp's `yt-dlp_linux`.
 - Ship **one** main download (the binary). No zipapp unless asked for.
 - Also installable for technical users via `uv tool install`.
-- Build in an older base image (manylinux / older Debian or Ubuntu) to avoid `GLIBC_x.xx not found` on older distros.
+- Build with `./scripts/build-release.sh` → `dist/mintadulesteam-linux-<arch>` + `.sha256`. For real releases use `--container` (python:3.12-slim-bullseye, glibc 2.31, via podman or docker) to avoid `GLIBC_x.xx not found` on older distros; a build on a rolling distro only runs on equally new distros.
 - The same PyInstaller path will produce the Windows `.exe` later. Nuitka is the alternative if startup time or size becomes a problem.
 
 ## Open questions
