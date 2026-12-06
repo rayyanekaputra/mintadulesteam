@@ -6,8 +6,7 @@
 Steam's built-in backup/restore is unreliable and often triggers a full redownload. Copying the game files together with their `appmanifest` using rsync works reliably. This project wraps that process in a tool that gamers can use without knowing rsync.
 
 ## Status
-In design. No code yet.
-**Do not write or scaffold code until the maintainer explicitly says "GO".**
+In development (v0.1.0). Linux CLI being built.
 
 ## Git
 - Not a repo yet. On GO, first `git init` with a `.gitignore` (`.venv/`, `__pycache__/`, `dist/`, `build/`, PyInstaller output), commit the docs, then commit in small logical steps as work progresses. Commit `uv.lock`.
@@ -114,7 +113,7 @@ Main rule: a game is never half-installed as far as Steam is concerned.
   - Question text bold. ✓ green, ✗ bold red, ! yellow. Hints/paths/ips/secondary notes dim. Game names bold. Sizes/speeds/times cyan.
   - Cursor `›` and highlighted choice bold magenta. Disabled choices dim, reason dim italic.
   - Progress bar magenta filled / dim empty, green at 100%. Banner title bold magenta, tagline dim.
-- **Banner:** use the ASCII art in `ASCII.txt` (the logo, exempt from the lowercase rule) at startup, followed by the dim tagline + version: `copy steam games between pcs. created by rayyanekaputra and opus 5.5  v0.1.0`. Strip its embedded ANSI codes and colour it through the theme. If the terminal is narrower than the art (~96 cols), fall back to a one-line title. Ship it as package data so the PyInstaller binary includes it.
+- **Banner:** use the ASCII art in `src/mintadulesteam/assets/ascii.txt` (the logo, exempt from the lowercase rule) at startup, followed by the dim tagline + version: `copy steam games between pcs. created by rayyanekaputra and opus 5.5  v0.1.0`. Strip its embedded ANSI codes and colour it through the theme. If the terminal is narrower than the art (~96 cols), fall back to a one-line title. Ship it as package data so the PyInstaller binary includes it.
 - Linux interface: an **inline interactive CLI**, in the style of Claude Code (prompts, menus and a progress bar in the normal terminal flow, output stays in scrollback). **Not** a full-screen TUI like btop or opencode.
 - Flow: pick a PC → pick a game → go.
 - Turn rsync progress into a progress bar with percent, speed and time left.
