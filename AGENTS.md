@@ -10,7 +10,8 @@ v0.1.0: the Linux CLI works end to end (receive, send, resume, verify, make this
 
 ## Git
 - Commit **every step**: small logical commits as work progresses, each ending with the Co-Authored-By line. Commit `uv.lock` and the demo gifs; `dist/`, `build/`, `.venv/` are ignored.
-- No remote yet, so nothing is pushed. Never push unless asked.
+- The maintainer pushes to the remote repo themselves. Never push unless asked.
+- TODO once the repo url is known: replace `<repo-url>` in README.md (english + bahasa `uv tool install` lines) and point "releases page" at the real releases. Then upload `dist/mintadulesteam-linux-x86_64` (built with `--container`) as the first release.
 
 ## Working with the maintainer
 - The maintainer is not into low-level programming. Make sensible technical calls yourself (packaging, internals) and explain choices in plain terms; ask only about product and UX decisions.
