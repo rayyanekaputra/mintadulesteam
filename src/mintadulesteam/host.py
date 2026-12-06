@@ -10,6 +10,7 @@ import os
 import shlex
 import subprocess
 import sys
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -27,19 +28,29 @@ def debug(cmd: list[str] | str) -> None:
         print(f"\033[2m$ {text}\033[0m", file=sys.stderr)
 
 
+def control_dir() -> str:
+    """Folder for ssh's shared-connection sockets. Unix sockets max out around
+    104 chars, so fall back to a short /tmp folder if the cache path is long."""
+    d = paths.cache_dir()
+    if len(str(d)) + 44 > 100:
+        d = Path(tempfile.gettempdir()) / f"mds-{os.getuid()}"
+    d.mkdir(mode=0o700, parents=True, exist_ok=True)
+    return str(d)
+
+
 @dataclass
 class SshTarget:
     address: str
     user: str
     port: int = 22
+    extra_opts: list[str] = field(default_factory=list)  # tests only
 
     @property
     def dest(self) -> str:
         return f"{self.user}@{self.address}" if self.user else self.address
 
     def ssh_options(self, batch: bool = True) -> list[str]:
-        cm_dir = paths.cache_dir()
-        cm_dir.mkdir(parents=True, exist_ok=True)
+        cm_dir = control_dir()
         opts = [
             "-p", str(self.port),
             "-o", "ConnectTimeout=8",
@@ -56,7 +67,7 @@ class SshTarget:
         key = paths.ssh_key()
         if key.exists():
             opts += ["-i", str(key)]
-        return opts
+        return opts + self.extra_opts
 
     def rsync_shell(self) -> str:
         """Value for rsync's -e option."""

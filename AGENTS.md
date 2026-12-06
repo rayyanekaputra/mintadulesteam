@@ -130,7 +130,7 @@ Managed with **uv**: `pyproject.toml` + committed `uv.lock`.
 Every feature ships with tests (pytest).
 - Unit: VDF/ACF parsing (sample manifests as fixtures), manifest rewrite (`StateFlags` → 4, atomic write), rsync `progress2` parsing, network/CIDR helpers, reachability outcome classification, error → plain-language message mapping.
 - Mock `subprocess` so unit tests need no real ssh/rsync/steam.
-- Integration: a docker container with `sshd` + `rsync` and a fake Steam library; run real pull and push against it.
+- Integration (`uv run pytest -m integration`): starts a throwaway unprivileged `sshd` on 127.0.0.1 (no root, no docker), runs real pull and push + verify against fake Steam libraries. Never scan or touch the developer's real Steam: give remote roots explicitly, and use `SshTarget.extra_opts` to keep known_hosts in the temp dir.
 
 ## Releases
 - Primary: a standalone Linux binary built with **PyInstaller** (onefile, Python bundled, user needs nothing installed), like yt-dlp's `yt-dlp_linux`.
