@@ -1,6 +1,6 @@
 # mintadulesteam
 
-"Minta dong Steam" (Bahasa: "can I have it, via Steam?"). Transfers installed Steam games between PCs over the network, so the receiving PC does not have to redownload them.
+Name: from the Makassar dialect "minta dule" = Bahasa "minta dulu" ("lemme have it first"). Transfers installed Steam games between PCs over the network, so the receiving PC does not have to redownload them.
 
 ## Why it exists
 Steam's built-in backup/restore is unreliable and often triggers a full redownload. Copying the game files together with their `appmanifest` using rsync works reliably. This project wraps that process in a tool that gamers can use without knowing rsync.
@@ -11,7 +11,7 @@ v0.1.0: the Linux CLI works end to end (receive, send, resume, verify, make this
 ## Git
 - Commit **every step**: small logical commits as work progresses, each ending with the Co-Authored-By line. Commit `uv.lock` and the demo gifs; `dist/`, `build/`, `.venv/` are ignored.
 - The maintainer pushes to the remote repo themselves. Never push unless asked.
-- TODO once the repo url is known: replace `<repo-url>` in README.md (english + bahasa `uv tool install` lines) and point "releases page" at the real releases. Then upload `dist/mintadulesteam-linux-x86_64` (built with `--container`) as the first release.
+- TODO once the repo url is known: replace `<repo-url>` in README.md and README.id.md and point "releases page" at the real releases. Then upload `dist/mintadulesteam-linux-x86_64` (built with `--container`) as the first release.
 
 ## Working with the maintainer
 - The maintainer is not into low-level programming. Make sensible technical calls yourself (packaging, internals) and explain choices in plain terms; ask only about product and UX decisions.
@@ -143,7 +143,7 @@ Every feature ships with tests (pytest).
 - The same PyInstaller path will produce the Windows `.exe` later. Nuitka is the alternative if startup time or size becomes a problem.
 
 ## Docs
-- `README.md` is for gamers: project description + the meaning of the name, then **install** and **use**, kept simple. English first, then a full bahasa indonesia version.
+- `README.md` (english) and `README.id.md` (bahasa indonesia) are for gamers and mirror each other, linked at the top. Structure: brief "whats this" + name meaning, **install** (1. recommended method = release binary, 2. python method = `uv tool install`), **usage** with the steps in a code block, then "good to know". Keep both in sync.
 - `TECHNICAL.md` explains all of the tech (layout, rsync/ssh flags, copy order, integrity, failure protocol, file locations, ui rules, dev, releases).
 - Both are written in the maintainer's tone: casual, **all lowercase**, and **no apostrophes** (write "thats", "dont", "youre"). Code, paths and commands keep their real case.
 - When behaviour changes, update `TECHNICAL.md` (and `README.md` if users notice) in the same commit.
