@@ -20,6 +20,8 @@ class JobGame:
     status: str = PENDING
     created_dir: bool = False             # we created the files folder (safe to delete on discard)
     stashed_manifest: str | None = None   # target's old manifest, moved aside during an update
+    stashed_path: str = ""                # where that manifest goes back
+    files_dir: str = ""                   # target files folder we created
     percent: int = 0
 
 

@@ -123,8 +123,16 @@ def dir_stats(host: Host, path: str) -> tuple[int, int] | None:
 
 
 def same_stats(src: Host, src_dir: str, dst: Host, dst_dir: str) -> bool:
-    a = dir_stats(src, src_dir)
-    return a is not None and a == dir_stats(dst, dst_dir)
+    """Cheap check that every source file is on the target with the same size + mtime.
+
+    A dry-run rsync without --checksum only stats files, so it's fast. Extra files
+    on the target (left over from an older version, or saves) are ignored on purpose.
+    """
+    argv = rsync_argv(src, src_dir, dst, dst_dir, extra=["--dry-run", "--out-format=%n"])
+    argv = [a for a in argv if a != "--info=progress2"]
+    debug(argv)
+    r = subprocess.run(argv, capture_output=True, text=True)
+    return r.returncode == 0 and parse_verify_output(r.stdout) == []
 
 
 # ---------- deep verify (optional, slow) ----------

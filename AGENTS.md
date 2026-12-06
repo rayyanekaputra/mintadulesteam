@@ -101,7 +101,7 @@ Main rule: a game is never half-installed as far as Steam is concerned.
 - Per failure: network drop → retry ×3 then resume offer; ctrl+c → stop cleanly, save job, show summary; disk full → stop, no retry; source changed mid-copy → count/size check catches it, ask to retry; Steam started on receiver mid-copy → finish files, hold the manifest until Steam is closed; permission denied → plain error with the path, no retry.
 
 ## Verifying a transfer
-- Success = rsync exit code 0 (rsync already checksums every transferred file) **and** a cheap sanity check: file count + total size on the target match the source. Only then write the manifest.
+- Success = rsync exit code 0 (rsync already checksums every transferred file) **and** a cheap sanity check: a dry-run rsync (size + mtime only, no hashing) confirms every source file is on the target. Extra files on the target (left over from an older version, or saves) are ignored, never deleted. Only then write the manifest.
 - After a successful copy, offer an optional deep check under `[verify]`: "copy completed. looks good. but do you want to recheck the integrity?" with a note that it is slower (it reads the whole game on both PCs). Default answer: no.
 - Deep check = `rsync -a --checksum --dry-run --itemize-changes` source vs target. If differences are found, list them in plain language and offer to re-copy just those files.
 
