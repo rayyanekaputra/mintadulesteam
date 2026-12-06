@@ -10,6 +10,34 @@ the built in steam backup goes through its own depot pipeline instead, which is 
 
 so this app is basically: rsync over ssh + handling the manifest the right way + a nice ui so gamers dont need to know any of this.
 
+## privacy: what we read, write and send
+
+short version: **we dont touch your steam account.** no login, no passwords, no tokens, no telemetry, no internet. the app only talks to the two pcs you pick. this note is also shown under the banner every time the app starts.
+
+**what we read from steam (local files only):**
+
+- `steamapps/libraryfolders.vdf`: where your steam library folders are
+- `steamapps/appmanifest_<appid>.acf`: per game name, install folder, size, version (`buildid`) and install state
+- the folder names inside `steamapps/common/`, to check a game actually has files
+- free disk space of the library folders (`df`)
+- whether a process named `steam` is running (`pgrep`)
+
+we never read steams login, config, cloud, userdata or anything with credentials (`config/`, `userdata/`, `loginusers.vdf`, `ssfn*` etc).
+
+**what we write:**
+
+- game files into `steamapps/common/<game>/` on the target pc
+- the copied `appmanifest_<appid>.acf` on the target, with only these changed: `StateFlags` set to `4`, download counters zeroed, `LauncherPath` removed. everything else stays as steam wrote it. heads up: steam puts a `LastOwner` field (a steam account id number) in that file, so it goes along with the copy. we dont use it, we dont send it anywhere else
+- our own stuff: `~/.config/mintadulesteam/`, `~/.local/state/mintadulesteam/`, `~/.cache/mintadulesteam/`, `~/.ssh/mintadulesteam_ed25519` (+ `.pub`), and that key added to the other pcs `~/.ssh/authorized_keys` by `ssh-copy-id`
+
+**what goes over the network:**
+
+- only ssh + rsync between your two pcs, encrypted by ssh
+- the reachability check: one tcp connection to the port you gave, and maybe one `ping`
+- nothing else. no update checks, no analytics, no servers of ours (we dont have any lol)
+
+if youre paranoid, get this repo checked by an agent. im using claude. everything is in `src/mintadulesteam/`, start with `steam.py` (reading), `transfer.py` and `engine.py` (copying).
+
 ## stack
 
 - **python 3.11+**, managed with **uv** (`pyproject.toml` + `uv.lock`). no manual venv, everything goes through `uv run`

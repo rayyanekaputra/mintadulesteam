@@ -49,6 +49,11 @@ def low(text: str) -> str:
 
 # ---------- banner ----------
 
+# keep this true: see "privacy" in TECHNICAL.md
+PRIVACY_LINES = ("we dont touch your steam account. no login, no passwords, no internet.",
+                 "we only read steams local game list and copy files between your own pcs.")
+PRIVACY_NOTE = " ".join(PRIVACY_LINES)
+
 def banner_text() -> str:
     raw = resources.files("mintadulesteam").joinpath("assets/ascii.txt").read_text(encoding="utf-8")
     return "\n".join(l.rstrip() for l in _ANSI.sub("", raw).splitlines() if l.strip())
@@ -64,6 +69,8 @@ def show_banner() -> None:
     else:
         console.print("minta dong steam", style="logo")
     console.print(f"  {tagline}", style="tagline")
+    console.print(f"  [ok]🔒[/] [tagline]{PRIVACY_LINES[0]}[/]")
+    console.print(f"     [tagline]{PRIVACY_LINES[1]}[/]")
     console.print()
 
 

@@ -22,3 +22,9 @@ def test_banner_loads_without_ansi():
 def test_reach_messages_are_lowercase():
     for msg in cli.REACH_TEXT.values():
         assert msg == msg.lower()
+
+
+def test_privacy_note_is_lowercase_and_honest():
+    note = ui.PRIVACY_NOTE
+    assert note == note.lower() and "'" not in note
+    assert "no internet" in note and "local game list" in note
