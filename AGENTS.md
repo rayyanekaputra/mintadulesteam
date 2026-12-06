@@ -37,6 +37,7 @@ The app runs on one PC; the other PC needs only `sshd` + `rsync`. Start screen a
 - Model "Steam on a PC" as one interface with local and remote (over SSH) implementations. Pull and push are the same code with source and target swapped.
 - Target-side checks (disk space, Steam running, already installed, atomic manifest write) run wherever the target is: local for pull, remote over SSH for push.
 - When pushing, target-side problems are hard stops, not warnings, because nobody is at the remote PC to see them.
+- Steam running on the remote when sending: hard stop with "try again / cancel" and the hint "on a steam deck: switch to desktop mode and quit steam". The app never closes Steam remotely.
 
 ## Listing games on the source
 Required feature. Use one SSH call to find the Steam roots, read `libraryfolders.vdf` and print all `appmanifest_*.acf` files; parse locally.
