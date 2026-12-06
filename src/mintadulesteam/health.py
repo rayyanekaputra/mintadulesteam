@@ -56,6 +56,14 @@ def human_size(n: int | None) -> str:
     return f"{n} b"
 
 
+def human_speed(bps: float) -> str:
+    return f"{human_size(int(bps))}/s" if bps else ""
+
+
+def plural(n: int, word: str) -> str:
+    return f"{n} {word}{'' if n == 1 else 's'}"
+
+
 def steam_summary(inst: steam.SteamInstall, root: steam.SteamRoot) -> str:
     libs = [l for l in inst.libraries if l.root == root]
     games = [g for g in inst.copyable_games() if g.library.root == root]

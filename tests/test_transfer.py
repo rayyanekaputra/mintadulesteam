@@ -7,6 +7,8 @@ def test_parse_progress():
     assert p == transfer.Progress(52828094, 45, "98.76MB/s", "0:01:23")
     p = transfer.parse_progress("           5000B 100%    0B/s    0:00:00 (xfr#1, to-chk=0/2)")
     assert p and p.bytes_done == 5000 and p.percent == 100
+    assert transfer.parse_progress("  1  1%  652173913B/s  0:00:01").speed_bps == 652173913
+    assert transfer.parse_progress("  1  1%  98.76MB/s  0:00:01").speed_bps == 98.76 * 1024**2
     assert transfer.parse_progress("sending incremental file list") is None
 
 

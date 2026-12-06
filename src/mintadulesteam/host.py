@@ -67,7 +67,8 @@ class SshTarget:
         key = paths.ssh_key()
         if key.exists():
             opts += ["-i", str(key)]
-        return opts + self.extra_opts
+        env_extra = shlex.split(os.environ.get("MINTADULESTEAM_SSH_EXTRA", ""))
+        return opts + self.extra_opts + env_extra
 
     def rsync_shell(self) -> str:
         """Value for rsync's -e option."""

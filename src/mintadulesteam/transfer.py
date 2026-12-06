@@ -26,6 +26,13 @@ class Progress:
     speed: str  # as rsync prints it, e.g. "98.76MB/s"
     eta: str    # "0:01:23"
 
+    @property
+    def speed_bps(self) -> float:
+        m = re.match(r"([\d.,]+)([kKMGT]?)B/s", self.speed)
+        if not m:
+            return 0.0
+        return float(m.group(1).replace(",", "")) * _UNIT[m.group(2).upper()]
+
 
 _PROG_RE = re.compile(r"^\s*([\d.,]+)([KMGTP]?)B?\s+(\d+)%\s+(\S+/s)\s+(\d+:\d{2}:\d{2})")
 _UNIT = {"": 1, "K": 1024, "M": 1024**2, "G": 1024**3, "T": 1024**4, "P": 1024**5}

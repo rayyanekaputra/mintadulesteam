@@ -201,7 +201,7 @@ def remote_steam(remote: RemoteHost, h: config.SavedHost, mode: str) -> steam.St
         config.save_host(h)
     inst = steam.scan(remote, roots)
     for r in roots:
-        ui.ok(f"steam ({r.kind})", f"· {len([g for g in inst.copyable_games() if g.library.root == r])} games")
+        ui.ok(f"steam ({r.kind})", f"· {health.plural(len([g for g in inst.copyable_games() if g.library.root == r]), 'game')}")
     if mode == "send":
         while steam.is_steam_running(remote):
             ui.error(f"steam is running on {h.name}. close it there, then try again.")
@@ -305,7 +305,7 @@ class TerminalReporter:
 
     def progress(self, p: transfer.Progress):
         if self.bar and self.task is not None:
-            self.bar.update(self.task, completed=p.percent, speed=p.speed.lower(), eta=f"{fmt_eta(p.eta)} left")
+            self.bar.update(self.task, completed=p.percent, speed=health.human_speed(p.speed_bps), eta=f"{fmt_eta(p.eta)} left")
 
     def retrying(self, attempt, total, delay, reason):
         out = self.bar.console if self.bar else console
@@ -401,9 +401,9 @@ def verify_offer(src: Side, dst: Side, done: list[engine.Plan], elapsed: float) 
     console.print()
     n = len(done)
     what = "the whole game" if n == 1 else f"all {n} games"
-    est = fmt_time(elapsed * 1.1) if elapsed > 5 else "a moment"
+    est = f"about {fmt_time(elapsed * 1.1)}" if elapsed > 5 else "only takes a moment"
     ui.say("verify", "copy completed. looks good. but do you want to recheck the integrity?", "q")
-    ui.hint(f"(slower: reads {what} on both pcs, about {est})", 9)
+    ui.hint(f"(slower: reads {what} on both pcs, {est})", 9)
     if not ui.select("verify", "recheck?", [ui.choice("no, i'm good", False), ui.choice("yes, recheck", True)]):
         return
     for p in done:

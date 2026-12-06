@@ -25,7 +25,7 @@ In development (v0.1.0). Linux CLI being built.
 - **Suggested libraries:** `rich` (output/progress), `questionary` (menus), `subprocess` for ssh/rsync, a VDF parser (`vdf` package or our own).
 - **Transport:** rsync over SSH. The remote side needs only `sshd` and `rsync`, with no agent to install.
 - **Discovery:** Also over SSH. Detect Steam roots, parse `libraryfolders.vdf`, and read `appmanifest_*.acf`.
-- **No user tuning of rsync.** Hardcode the defaults and never expose flags in the UI. A hidden debug flag/env var that prints the real commands is fine for development.
+- **No user tuning of rsync.** Hardcode the defaults and never expose flags in the UI. Hidden dev-only env vars: `MINTADULESTEAM_DEBUG=1` prints every real command; `MINTADULESTEAM_SSH_EXTRA` appends ssh options. Never show these in the UI.
 
 ## Steam paths
 - Native: `~/.local/share/Steam` (also `~/.steam/steam` symlink)
