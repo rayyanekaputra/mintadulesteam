@@ -4,6 +4,11 @@
 
 [read in english](README.md)
 
+> [!IMPORTANT]
+> **kita ga nyentuh akun steam kamu.** ga ada login, password, token, ga ada yang dikirim ke internet. appnya cuma baca file daftar game lokal punya steam (nama game, ukuran, versi) biar tau apa yang mau dicopy, terus copy file game kamu antar dua pc kamu sendiri lewat jaringan. udah, gitu doang.
+>
+> kalo parno, cek aja repo ini pake agent. aku pake claude.
+
 ## apa ini
 
 copy game steam yang udah keinstall dari satu pc linux ke pc lain lewat jaringan. ga perlu download ulang. backup bawaan steam jelek, jadi app ini pake cara rsync dengan tampilan interaktif yang simpel. bisa steam native atau flatpak.

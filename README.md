@@ -4,6 +4,11 @@
 
 [baca dalam bahasa indonesia](README.id.md)
 
+> [!IMPORTANT]
+> **we dont touch your steam account.** no login, no passwords, no tokens, nothing goes to the internet. the app only reads steams local game list files (game name, size, version) so it knows what to copy, then copies your game files between your own two pcs over your network. thats all.
+>
+> if youre paranoid, get this repo checked by an agent. im using claude.
+
 ## whats this
 
 copy your installed steam games from one linux pc to another over your network. no redownload. steam backup is ass, so this does it the rsync way with a simple interactive ui. works with native and flatpak steam.
